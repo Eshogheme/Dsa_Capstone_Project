@@ -1,12 +1,15 @@
-// Merge sort: O(n log n) in every case, and STABLE.
-// Stable means items that compare equal keep their original order. That matters
-// when you sort by date and want events on the same day to stay in title order.
-
-const defaultCompare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
-
-// Returns a new array. The input is never modified.
-export function mergeSort(items, compare = defaultCompare) {
-  if (items.length <= 1) return [...items];
+/**
+ * Stable merge sort. Returns a new array and never mutates `items`.
+ * Equal items are taken from the left half first, preserving input order.
+ */
+export function mergeSort(items, compare) {
+  if (!Array.isArray(items)) {
+    throw new TypeError("items must be an array");
+  }
+  if (typeof compare !== "function") {
+    throw new TypeError("compare must be a function");
+  }
+  if (items.length < 2) return items.slice();
 
   const middle = Math.floor(items.length / 2);
   const left = mergeSort(items.slice(0, middle), compare);
@@ -16,21 +19,15 @@ export function mergeSort(items, compare = defaultCompare) {
 
 function merge(left, right, compare) {
   const merged = [];
-  let l = 0;
-  let r = 0;
+  let leftIndex = 0;
+  let rightIndex = 0;
 
-  while (l < left.length && r < right.length) {
-    // `<= 0` (take from the LEFT on ties) is what makes the sort stable.
-    if (compare(left[l], right[r]) <= 0) {
-      merged.push(left[l]);
-      l += 1;
+  while (leftIndex < left.length && rightIndex < right.length) {
+    if (compare(left[leftIndex], right[rightIndex]) <= 0) {
+      merged.push(left[leftIndex++]);
     } else {
-      merged.push(right[r]);
-      r += 1;
+      merged.push(right[rightIndex++]);
     }
   }
-
-  while (l < left.length) merged.push(left[l++]);
-  while (r < right.length) merged.push(right[r++]);
-  return merged;
+  return merged.concat(left.slice(leftIndex), right.slice(rightIndex));
 }

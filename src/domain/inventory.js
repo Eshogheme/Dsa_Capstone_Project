@@ -6,11 +6,11 @@ const MAX_PER_BOOKING = 10;
 
 export function createStore() {
   return {
-    events: new Map(),                
-    tiers: new Map(),                 
-    bookings: new Map(),        
-    bookingsByReference: new Map(),   
-    waitlists: new Map(),             
+    events: new Map(),                // eventId -> event
+    tiers: new Map(),                 // tierId -> tier
+    bookings: new Map(),              // bookingId -> booking
+    bookingsByReference: new Map(),   // reference -> booking (O(1) lookup)
+    waitlists: new Map(),             // tierId -> Queue
   };
 }
 
